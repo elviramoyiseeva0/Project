@@ -37,3 +37,24 @@ def delete_pin(request, id):
     if request.user.is_authenticated:
         Pin.objects.filter(id=id).delete()
     return redirect("index")
+
+def edit_pin(request, id):
+    if not request.user.is_authenticated:
+        return redirect("login")
+
+    pin = Pin.objects.filter(id=id).first()
+    if not pin:
+        return redirect("index")
+
+    if request.method == "POST":
+        form = PinForm(request.POST, instance=pin)
+        if form.is_valid():
+            form.save()
+            return redirect("index")
+    else:
+        form = PinForm(instance=pin)
+
+    return render(request, "NeiroSlopTerest/edit_pin.html", {
+        "form": form,
+        "pin": pin
+    })

@@ -9,7 +9,11 @@
         <h1>NeiroSlopTerest</h1>
 
         {% if user.is_authenticated %}
-            <p>Привет, {{ user.username }}! | <a href="{% url 'logout' %}">Выйти</a></p>
+            <p>
+                Привет, {{ user.username }}! |
+                <a href="{% url 'profile' %}">Профиль</a> |
+                <a href="{% url 'logout' %}">Выйти</a>
+            </p>
         {% else %}
             <p>
                 <a href="{% url 'login' %}">Войти</a> |
@@ -56,7 +60,10 @@
             <p>{{ pin.description }}</p>
             <img src="{{ pin.image_url }}" width="250">
             {% if user.is_authenticated %}
-                <p><a href="{% url 'delete_pin' pin.id %}">Удалить</a></p>
+                <p>
+                    <a href="{% url 'edit_pin' pin.id %}">Редактировать</a> |
+                    <a href="{% url 'delete_pin' pin.id %}">Удалить</a>
+                </p>
             {% endif %}
         </div>
     {% endfor %}

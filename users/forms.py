@@ -41,3 +41,30 @@ class LoginForm(forms.Form):
         widget=forms.PasswordInput,
         label="Password"
     )
+
+class PasswordResetForm(forms.Form):
+    login = forms.CharField(required=True, label="Name or Email")
+    new_password = forms.CharField(
+        widget=forms.PasswordInput,
+        validators=[valide_password],
+        label="New Password"
+    )
+    password_confirm = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Confirm New Password"
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        password_confirm = cleaned_data.get("password_confirm")
+
+        if new_password and password_confirm and new_password != password_confirm:
+            self.add_error("password_confirm", "don't match password")
+        return cleaned_data
+    
+    
+class ProfileForm(forms.Form):
+    name = forms.CharField(min_length=2, max_length=15, required=True, label="Name")
+    email = forms.EmailField(required=True, label="Email")
+    avatar = forms.ImageField(required=False, label="Avatar")

@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login as auth_login, logout
-from .forms import RegisterForm, LoginForm
+from .forms import RegisterForm, LoginForm, PasswordResetForm, ProfileForm
+from .models import Profile
 
 
 def register(request):
@@ -48,3 +49,59 @@ def login(request):
 def logout_view(request):
     logout(request)
     return redirect("index")
+
+def password_reset(request):
+    if request.method == "POST":
+        form = PasswordResetForm(request.POST)
+        if form.is_valid():
+            login_val = form.cleaned_data["login"]
+            new_password = form.cleaned_data["new_password"]
+
+            user = User.objects.filter(email=login_val).first() or User.objects.filter(username=login_val).first()
+            if user is not None:
+                user.set_password(new_password)
+                user.save()
+                return redirect("login")
+            else:
+                form.add_error("login", "Пользователь с таким именем или email не найден")
+    else:
+        form = PasswordResetForm()
+
+    return render(request, "users/password_reset.html", {"form": form})
+
+def profile(request):
+    if not request.user.is_authenticated:
+        return redirect("login")
+
+    user_profile, created = Profile.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        form = ProfileForm(request.POST, request.FILES)
+        if form.is_valid():
+            new_name = form.cleaned_data["name"]
+            new_email = form.cleaned_data["email"]
+            new_avatar = form.cleaned_data["avatar"]
+
+            if User.objects.filter(username=new_name).exclude(id=request.user.id).exists():
+                form.add_error("name", "Пользователь с таким именем уже существует")
+            else:
+                request.user.username = new_name
+                request.user.email = new_email
+                request.user.save()
+
+                if new_avatar:
+                    user_profile.avatar = new_avatar
+                    user_profile.save()
+
+                return redirect("profile")
+    else:
+        form = ProfileForm(initial={
+            "name": request.user.username,
+            "email": request.user.email,
+        })
+
+    return render(request, "users/profile.html", {
+        "form": form,
+        "profile": user_profile
+    })
+
