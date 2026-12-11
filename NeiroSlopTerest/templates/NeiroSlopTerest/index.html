@@ -1,71 +1,120 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>NeiroSlopTerest</title>
-</head>
-<body>
-    <header>
-        <h1>NeiroSlopTerest</h1>
+{% extends 'boards/base.html' %}
+{% load static %}
 
+{% block title %}Лента — NeiroSlopTerest{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Лента пинов</h1>
+        <p class="page-subtitle">Ищите вдохновение, добавляйте свои пины и сохраняйте лучшее на доски</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         {% if user.is_authenticated %}
-            <p>
-                Привет, {{ user.username }}! |
-                <a href="{% url 'profile' %}">Профиль</a> |
-                <a href="{% url 'logout' %}">Выйти</a>
-            </p>
+            <span class="quota-pill">Привет, {{ user.username }}!</span>
+            <a href="{% url 'profile' %}" class="btn btn-secondary btn-sm">Профиль</a>
+            <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Выйти</a>
         {% else %}
-            <p>
-                <a href="{% url 'login' %}">Войти</a> |
-                <a href="{% url 'register' %}">Регистрация</a>
-            </p>
+            <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Войти</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary btn-sm">Регистрация</a>
         {% endif %}
-    </header>
+    </div>
+</div>
 
-    <hr>
-
-    <form method="POST">
+<section class="feed-card">
+    <form method="POST" class="feed-search-form">
         {% csrf_token %}
-        {{ search_form }}
-        <button type="submit" name="search_btn">Search</button>
+        <div class="feed-search-fields">
+            {{ search_form }}
+        </div>
+        <div class="feed-search-actions">
+            <button type="submit" name="search_btn" class="btn btn-primary">Найти</button>
+            <a href="{% url 'index' %}" class="btn btn-secondary">Все пины</a>
+        </div>
     </form>
+</section>
 
-    <hr>
+{% if user.is_authenticated %}
+    <section class="feed-card">
+        <div class="feed-card-header">
+            <div>
+                <h2 class="feed-card-title">Добавить новый пин</h2>
+                <p class="feed-card-subtitle">Заполните название, описание и ссылку на изображение</p>
+            </div>
+        </div>
 
-    {% if user.is_authenticated %}
-        <form method="POST">
+        <form method="POST" class="form-stack">
             {% csrf_token %}
-
             {{ form.non_field_errors }}
 
-            {% for field in form %}
-                <p>
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {{ field.errors }}
-                </p>
-            {% endfor %}
+            <div class="feed-form-grid">
+                {% for field in form %}
+                    <div class="form-group">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+            </div>
 
-            <button type="submit" name="add_btn">Add Pin</button>
+            <div class="feed-form-actions">
+                <button type="submit" name="add_btn" class="btn btn-primary">Добавить пин</button>
+            </div>
         </form>
-        <hr>
-    {% else %}
-        <p>Чтобы добавлять свои пины, войдите в аккаунт.</p>
-        <hr>
-    {% endif %}
-
-    {% for pin in pins %}
-        <div>
-            <h3>{{ pin.title }}</h3>
-            <p>{{ pin.description }}</p>
-            <img src="{{ pin.image_url }}" width="250">
-            {% if user.is_authenticated %}
-                <p>
-                    <a href="{% url 'edit_pin' pin.id %}">Редактировать</a> |
-                    <a href="{% url 'delete_pin' pin.id %}">Удалить</a>
-                </p>
-            {% endif %}
+    </section>
+{% else %}
+    <div class="guest-callout">
+        <div class="guest-callout-text">
+            <strong>Вы в гостевом режиме</strong>
+            <span>Чтобы добавлять свои пины, войдите в аккаунт.</span>
         </div>
-    {% endfor %}
-</body>
-</html>
+        <div class="guest-callout-actions">
+            <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Войти</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary btn-sm">Регистрация</a>
+        </div>
+    </div>
+{% endif %}
+
+{% if pins %}
+    <div class="pins-masonry">
+        {% for pin in pins %}
+            <article class="pin-card">
+                <div class="pin-image-wrap">
+                    <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+                    <div class="pin-overlay">
+                        <a href="{% url 'boards:save_pin_to_board' pin.id %}" class="btn btn-primary btn-sm">
+                            Сохранить
+                        </a>
+                    </div>
+                </div>
+
+                <div class="pin-card-footer">
+                    <h3 class="pin-title">{{ pin.title }}</h3>
+                    <a href="{% url 'boards:save_pin_to_board' pin.id %}" class="pin-bookmark-btn" title="Сохранить на доску">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                        </svg>
+                    </a>
+                </div>
+
+                {% if pin.description %}
+                    <p class="pin-desc">{{ pin.description }}</p>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <div class="pin-actions-inline">
+                        <a href="{% url 'edit_pin' pin.id %}" class="btn btn-secondary btn-sm" style="flex: 1;">Редактировать</a>
+                        <a href="{% url 'delete_pin' pin.id %}" class="btn btn-danger btn-sm" style="flex: 1;">Удалить</a>
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h3>Пинов пока нет</h3>
+        <p>Ничего не найдено или в ленте ещё нет публикаций.</p>
+        <a href="{% url 'index' %}" class="btn btn-primary">Показать все пины</a>
+    </div>
+{% endif %}
+{% endblock %}

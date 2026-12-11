@@ -1,29 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Login</title>
-</head>
-<body>
-    <h2>Login</h2>
+{% extends 'boards/base.html' %}
+{% load static %}
 
-    <form method="POST">
-        {% csrf_token %}
+{% block title %}Вход — NeiroSlopTerest{% endblock %}
 
-        {{ form.non_field_errors }}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                    <polyline points="10 17 15 12 10 7"/>
+                    <line x1="15" y1="12" x2="3" y2="12"/>
+                </svg>
+            </span>
+            <h1 class="auth-title">Вход в аккаунт</h1>
+            <p class="auth-subtitle">Войдите, чтобы добавлять пины и создавать доски без лимита</p>
+        </div>
 
-        {% for field in form %}
-            <p>
-                {{ field.label_tag }}
-                {{ field }}
-                {{ field.errors }}
-            </p>
-        {% endfor %}
+        <form method="POST" class="form-stack">
+            {% csrf_token %}
 
-        <button type="submit">Submit</button>
-    </form>
+            {{ form.non_field_errors }}
 
-    <p><a href="{% url 'password_reset' %}">Забыли пароль?</a></p>
-    <p>Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
-</body>
-</html>
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary btn-block">Войти</button>
+        </form>
+
+        <div class="auth-footer">
+            <div style="margin-bottom: 8px;">
+                <a href="{% url 'password_reset' %}">Забыли пароль?</a>
+            </div>
+            Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+            <div style="margin-top: 8px;">
+                <a href="{% url 'index' %}">Вернуться в ленту</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

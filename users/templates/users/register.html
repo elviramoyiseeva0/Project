@@ -1,28 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Register</title>
-</head>
-<body>
-    <h2>Register</h2>
+{% extends 'boards/base.html' %}
+{% load static %}
 
-    <form method="POST">
-        {% csrf_token %}
+{% block title %}Регистрация — NeiroSlopTerest{% endblock %}
 
-        {{ form.non_field_errors }}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <line x1="19" y1="8" x2="19" y2="14"/>
+                    <line x1="22" y1="11" x2="16" y2="11"/>
+                </svg>
+            </span>
+            <h1 class="auth-title">Регистрация</h1>
+            <p class="auth-subtitle">Создайте аккаунт NeiroSlopTerest, чтобы публиковать пины</p>
+        </div>
 
-        {% for field in form %}
-            <p>
-                {{ field.label_tag }}
-                {{ field }}
-                {{ field.errors }}
-            </p>
-        {% endfor %}
+        <form method="POST" class="form-stack">
+            {% csrf_token %}
 
-        <button type="submit">Submit</button>
-    </form>
+            {{ form.non_field_errors }}
 
-    <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
-</body>
-</html>
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <p class="form-hint">Пароль: не менее 8 символов, хотя бы одна цифра и один из символов ! _ ?</p>
+
+            <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+        </form>
+
+        <div class="auth-footer">
+            Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+            <div style="margin-top: 8px;">
+                <a href="{% url 'index' %}">Вернуться в ленту</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
