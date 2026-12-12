@@ -12,6 +12,9 @@ class PinForm(forms.ModelForm):
     class Meta:
         model = Pin
         fields = ["title", "description", "category", "image"]
+        widgets = {
+        "image": forms.FileInput(),
+        }
 
 class PinFormForSearch(forms.Form):
     search = forms.CharField()

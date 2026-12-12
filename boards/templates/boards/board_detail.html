@@ -14,7 +14,7 @@
         <span class="quota-pill">{{ pins.count }} пинов</span>
         <a href="{% url 'boards:pin_explore' %}" class="btn btn-secondary btn-sm">Найти пины</a>
         {% if can_manage %}
-        <a href="{% url 'boards:board_delete' board.pk %}" class="btn btn-danger btn-sm">Удалить доску</a>
+        <a href="{% url 'boards:board_delete' board.title %}" class="btn btn-danger btn-sm">Удалить доску</a>
         {% endif %}
     </div>
 </div>
@@ -24,7 +24,7 @@
     {% for pin in pins %}
     <article class="pin-card">
         <div class="pin-image-wrap">
-            <a href="{% url 'pin_detail' pin.pk %}">
+            <a href="{% url 'pin_detail' pin.title %}">
                 {% if pin.image %}
                     <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-image">
                 {% elif pin.image_url %}
@@ -33,7 +33,7 @@
             </a>
             {% if can_manage %}
             <div class="pin-overlay">
-                <form method="post" action="{% url 'boards:remove_pin_from_board' board.pk pin.pk %}">
+                <form method="post" action="{% url 'boards:remove_pin_from_board' board.title pin.title %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger btn-sm">Убрать</button>
                 </form>
@@ -41,10 +41,14 @@
             {% endif %}
         </div>
         <div class="pin-card-footer">
-            <h3 class="pin-title">{{ pin.title }}</h3>
+            <a href="{% url 'pin_detail' pin.title %}" style="text-decoration: none; color: inherit;">
+                <h3 class="pin-title">{{ pin.title }}</h3>
+            </a>
         </div>
         {% if pin.description %}
-            <p class="pin-desc">{{ pin.description|truncatechars:70 }}</p>
+            <a href="{% url 'pin_detail' pin.title %}" class="pin-desc-link">
+                <p class="pin-desc">{{ pin.description|truncatechars:70 }}</p>
+            </a>
         {% endif %}
     </article>
     {% endfor %}
@@ -70,7 +74,7 @@
     {% for pin in available_pins %}
     <article class="pin-card">
         <div class="pin-image-wrap">
-            <a href="{% url 'pin_detail' pin.pk %}">
+            <a href="{% url 'pin_detail' pin.title %}">
                 {% if pin.image %}
                     <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-image">
                 {% elif pin.image_url %}
@@ -78,21 +82,23 @@
                 {% endif %}
             </a>
             <div class="pin-overlay">
-                <form method="post" action="{% url 'boards:save_pin_to_board' pin.pk %}">
+                <form method="post" action="{% url 'boards:save_pin_to_board' pin.title %}">
                     {% csrf_token %}
                     <input type="hidden" name="board" value="{{ board.pk }}">
-                    <input type="hidden" name="next" value="{% url 'boards:board_detail' board.pk %}">
+                    <input type="hidden" name="next" value="{% url 'boards:board_detail' board.title %}">
                     <button type="submit" class="btn btn-primary btn-sm">Сохранить</button>
                 </form>
             </div>
         </div>
         <div class="pin-card-footer">
-            <a href="{% url 'pin_detail' pin.pk %}" style="text-decoration: none; color: inherit;">
+            <a href="{% url 'pin_detail' pin.title %}" style="text-decoration: none; color: inherit;">
                 <h3 class="pin-title">{{ pin.title }}</h3>
             </a>
         </div>
         {% if pin.description %}
-            <p class="pin-desc">{{ pin.description|truncatechars:70 }}</p>
+            <a href="{% url 'pin_detail' pin.title %}" class="pin-desc-link">
+                <p class="pin-desc">{{ pin.description|truncatechars:70 }}</p>
+            </a>
         {% endif %}
     </article>
     {% endfor %}

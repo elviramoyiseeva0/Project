@@ -1,28 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Pin</title>
-</head>
-<body>
-    <h2>Редактировать пин</h2>
+{% extends 'boards/base.html' %}
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
+{% block title %}Редактировать «{{ pin.title }}» — NeiroSlopTerest{% endblock %}
 
-        {{ form.non_field_errors }}
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-card form-card-wide">
+        <div class="auth-header">
+            <span class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+            </span>
+            <h1 class="auth-title">Редактировать пин</h1>
+            <p class="auth-subtitle">«{{ pin.title }}»</p>
+        </div>
 
-        {% for field in form %}
-            <p>
-                {{ field.label_tag }}
-                {{ field }}
-                {{ field.errors }}
-            </p>
-        {% endfor %}
+        {% if pin.image or pin.image_url %}
+            <div class="pin-detail-media" style="margin-bottom: 20px;">
+                {% if pin.image %}
+                    <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-detail-img" style="max-height: 280px;">
+                {% elif pin.image_url %}
+                    <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-detail-img" style="max-height: 280px;">
+                {% endif %}
+            </div>
+        {% endif %}
 
-        <button type="submit">Сохранить</button>
-    </form>
+        <form method="POST" enctype="multipart/form-data" class="form-stack">
+            {% csrf_token %}
 
-    <p><a href="{% url 'index' %}">На главную</a></p>
-</body>
-</html>
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary btn-block">Сохранить</button>
+            <a href="{% url 'pin_detail' pin.title %}" class="btn btn-secondary btn-block">Назад к пину</a>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{% url 'index' %}">На главную</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

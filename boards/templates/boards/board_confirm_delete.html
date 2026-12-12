@@ -15,7 +15,7 @@
         <form method="post" class="form-stack">
             {% csrf_token %}
             <button type="submit" class="btn btn-primary btn-block">Да, удалить доску</button>
-            <a href="{% url 'boards:board_detail' board.pk %}" class="btn btn-secondary btn-block">Отмена</a>
+            <a href="{% url 'boards:board_detail' board.title %}" class="btn btn-secondary btn-block">Отмена</a>
         </form>
     </div>
 </div>

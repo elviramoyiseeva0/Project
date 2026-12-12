@@ -1,31 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ target_user.username }}</title>
-</head>
-<body>
-    <h2>Профиль: {{ target_user.username }}</h2>
+{% extends 'boards/base.html' %}
 
-    {% if profile and profile.avatar %}
-        <img src="{{ profile.avatar.url }}" width="150" alt="Avatar">
-    {% endif %}
+{% block title %}{{ target_user.username }} — NeiroSlopTerest{% endblock %}
 
-    <h3>Пины пользователя</h3>
-    {% for pin in pins %}
-        <div>
-            <h4>{{ pin.title }}</h4>
-            <p>{{ pin.description }}</p>
-            {% if pin.image %}
-                <img src="{{ pin.image.url }}" width="250">
-            {% elif pin.image_url %}
-                <img src="{{ pin.image_url }}" width="250">
-            {% endif %}
+{% block content %}
+<section class="profile-banner">
+    <div class="profile-banner-main">
+        {% if profile and profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="{{ target_user.username }}" class="profile-avatar-lg">
+        {% else %}
+            <div class="profile-avatar-lg profile-avatar-placeholder">{{ target_user.username|first|upper }}</div>
+        {% endif %}
+
+        <div class="profile-banner-meta">
+            <h1 class="page-title">{{ target_user.username }}</h1>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="quota-pill">Пинов: {{ pins.count }}</span>
+            </div>
         </div>
-    {% empty %}
-        <p>У пользователя пока нет пинов.</p>
-    {% endfor %}
+    </div>
 
-    <p><a href="{% url 'index' %}">На главную</a></p>
-</body>
-</html>
+    <div class="profile-banner-actions">
+        {% if user.is_authenticated and user == target_user %}
+            <a href="{% url 'profile' %}" class="btn btn-primary btn-sm">Редактировать профиль</a>
+        {% endif %}
+        <a href="{% url 'index' %}" class="btn btn-secondary btn-sm">На главную</a>
+    </div>
+</section>
+
+<div class="page-header">
+    <div>
+        <h2 class="page-title" style="font-size: 1.35rem;">Пины пользователя</h2>
+    </div>
+</div>
+
+{% if pins %}
+    <div class="pins-masonry">
+        {% for pin in pins %}
+            <article class="pin-card">
+                <div class="pin-image-wrap">
+                    <a href="{% url 'pin_detail' pin.title %}">
+                        {% if pin.image %}
+                            <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-image">
+                        {% elif pin.image_url %}
+                            <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+                        {% endif %}
+                    </a>
+                    <div class="pin-overlay">
+                        <a href="{% url 'boards:save_pin_to_board' pin.title %}" class="btn btn-primary btn-sm">
+                            Сохранить
+                        </a>
+                    </div>
+                </div>
+
+                <div class="pin-card-footer">
+                    <a href="{% url 'pin_detail' pin.title %}">
+                        <h3 class="pin-title">{{ pin.title }}</h3>
+                    </a>
+                    <a href="{% url 'boards:save_pin_to_board' pin.title %}" class="pin-bookmark-btn" title="Сохранить на доску">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                        </svg>
+                    </a>
+                </div>
+
+                {% if pin.description %}
+                    <a href="{% url 'pin_detail' pin.title %}" class="pin-desc-link">
+                        <p class="pin-desc">{{ pin.description|truncatechars:70 }}</p>
+                    </a>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h3>У пользователя пока нет пинов</h3>
+        <p>Когда {{ target_user.username }} добавит пины, они появятся здесь.</p>
+        <a href="{% url 'index' %}" class="btn btn-primary">На главную</a>
+    </div>
+{% endif %}
+{% endblock %}

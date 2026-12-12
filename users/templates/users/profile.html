@@ -1,37 +1,42 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Profile</title>
-</head>
-<body>
-    <h2>Личный кабинет</h2>
+{% extends 'boards/base.html' %}
 
-    {% if profile.avatar %}
-        <img src="{{ profile.avatar.url }}" width="150" alt="Avatar">
-    {% else %}
-        <p>Аватар не загружен</p>
-    {% endif %}
+{% block title %}Профиль — NeiroSlopTerest{% endblock %}
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        {{ form.non_field_errors }}
-
-        {% for field in form %}
-            <p>
-                {{ field.label_tag }}
-                {{ field }}
-                {{ field.errors }}
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-card form-card-wide">
+        <div class="auth-header">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" class="profile-avatar-lg">
+            {% else %}
+                <div class="profile-avatar-lg profile-avatar-placeholder">{{ user.username|first|upper }}</div>
+            {% endif %}
+            <h1 class="auth-title">Личный кабинет</h1>
+            <p class="auth-subtitle">
+                @{{ user.username }}{% if not profile.avatar %} · Аватар не загружен{% endif %}
             </p>
-        {% endfor %}
+        </div>
 
-        <button type="submit">Сохранить изменения</button>
-    </form>
+        <form method="POST" enctype="multipart/form-data" class="form-stack">
+            {% csrf_token %}
 
-    <p>
-        <a href="{% url 'index' %}">На главную</a> |
-        <a href="{% url 'logout' %}">Выйти</a>
-    </p>
-</body>
-</html>
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary btn-block">Сохранить изменения</button>
+            <a href="{% url 'user_profile' user.username %}" class="btn btn-secondary btn-block">Мои пины</a>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{% url 'index' %}">На главную</a> · <a href="{% url 'logout' %}">Выйти</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

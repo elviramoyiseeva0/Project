@@ -3,68 +3,100 @@
 {% block title %}{{ pin.title }} — NeiroSlopTerest{% endblock %}
 
 {% block content %}
-<div class="feed-card" style="display: flex; gap: 30px; flex-wrap: wrap; align-items: flex-start;">
-    <div style="flex: 1; min-width: 280px; max-width: 500px;">
+<section class="pin-detail-card">
+    <div class="pin-detail-media">
         {% if pin.image %}
-            <img src="{{ pin.image.url }}" alt="{{ pin.title }}" style="width: 100%; border-radius: 16px;">
+            <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-detail-img">
         {% elif pin.image_url %}
-            <img src="{{ pin.image_url }}" alt="{{ pin.title }}" style="width: 100%; border-radius: 16px;">
+            <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-detail-img">
         {% endif %}
     </div>
 
-    <div style="flex: 1; min-width: 260px;">
+    <div class="pin-detail-info">
+        <div class="pin-detail-meta">
+            <a href="{% url 'boards:pin_explore' %}?q={{ pin.category }}" class="quota-pill">{{ pin.category }}</a>
+        </div>
+
         <h1 class="page-title">{{ pin.title }}</h1>
 
         {% if pin.description %}
-            <p class="page-subtitle" style="margin-top: 12px;">{{ pin.description }}</p>
+            <p class="pin-detail-description">{{ pin.description }}</p>
         {% endif %}
 
-        <p style="margin: 20px 0;">
-            Автор:
+        <div class="pin-detail-author">
+            <span>Автор:</span>
             {% if pin.author %}
-                <a href="{% url 'user_profile' pin.author.username %}" class="btn btn-secondary btn-sm">
-                    {{ pin.author.username }}
+                <a href="{% url 'user_profile' pin.author.username %}" class="avatar-pill">
+                    {% if pin.author.profile.avatar %}
+                        <img src="{{ pin.author.profile.avatar.url }}" alt="{{ pin.author.username }}" class="avatar-circle avatar-img">
+                    {% else %}
+                        <span class="avatar-circle">{{ pin.author.username|first|upper }}</span>
+                    {% endif %}
+                    <span>{{ pin.author.username }}</span>
                 </a>
             {% else %}
                 <strong>NeiroSlopTerest</strong>
             {% endif %}
-        </p>
+        </div>
 
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;">
-            <a href="{% url 'boards:save_pin_to_board' pin.id %}" class="btn btn-primary">Сохранить на доску</a>
+        <div class="pin-detail-actions">
+            <a href="{% url 'boards:save_pin_to_board' pin.title %}" class="btn btn-primary">Сохранить на доску</a>
 
             {% if user.is_authenticated and user == pin.author or user.is_superuser %}
-                <a href="{% url 'edit_pin' pin.id %}" class="btn btn-secondary">Редактировать</a>
-                <a href="{% url 'delete_pin' pin.id %}" class="btn btn-danger">Удалить</a>
+                <a href="{% url 'edit_pin' pin.title %}" class="btn btn-secondary">Редактировать</a>
+                <a href="{% url 'delete_pin' pin.title %}" class="btn btn-danger">Удалить</a>
             {% endif %}
         </div>
     </div>
-</div>
+</section>
 
-<h2 class="feed-card-title" style="margin: 30px 0 15px;">Похожие пины</h2>
+<div class="page-header" style="margin-top: 8px;">
+    <div>
+        <h2 class="page-title" style="font-size: 1.35rem;">Похожие пины</h2>
+    </div>
+</div>
 
 {% if similar_pins %}
     <div class="pins-masonry">
         {% for item in similar_pins %}
             <article class="pin-card">
                 <div class="pin-image-wrap">
-                    <a href="{% url 'pin_detail' item.id %}">
+                    <a href="{% url 'pin_detail' item.title %}">
                         {% if item.image %}
                             <img src="{{ item.image.url }}" alt="{{ item.title }}" class="pin-image">
                         {% elif item.image_url %}
                             <img src="{{ item.image_url }}" alt="{{ item.title }}" class="pin-image">
                         {% endif %}
                     </a>
+                    <div class="pin-overlay">
+                        <a href="{% url 'boards:save_pin_to_board' item.title %}" class="btn btn-primary btn-sm">
+                            Сохранить
+                        </a>
+                    </div>
                 </div>
                 <div class="pin-card-footer">
-                    <a href="{% url 'pin_detail' item.id %}" style="text-decoration: none; color: inherit;">
+                    <a href="{% url 'pin_detail' item.title %}">
                         <h3 class="pin-title">{{ item.title }}</h3>
                     </a>
+                    <a href="{% url 'boards:save_pin_to_board' item.title %}" class="pin-bookmark-btn" title="Сохранить на доску">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+                        </svg>
+                    </a>
                 </div>
+                {% if item.description %}
+                    <a href="{% url 'pin_detail' item.title %}" class="pin-desc-link">
+                        <p class="pin-desc">{{ item.description|truncatechars:70 }}</p>
+                    </a>
+                {% endif %}
             </article>
         {% endfor %}
     </div>
 {% else %}
-    <p class="page-subtitle">Похожих пинов пока нет.</p>
+    <div class="empty-state">
+        <h3>Похожих пинов пока нет</h3>
+        <p>Загляните в ленту, чтобы посмотреть остальные публикации.</p>
+        <a href="{% url 'boards:pin_explore' %}" class="btn btn-secondary">На главную</a>
+    </div>
 {% endif %}
 {% endblock %}

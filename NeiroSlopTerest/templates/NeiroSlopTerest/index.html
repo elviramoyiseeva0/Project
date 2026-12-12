@@ -39,7 +39,7 @@
         <div class="feed-card-header">
             <div>
                 <h2 class="feed-card-title">Добавить новый пин</h2>
-                <p class="feed-card-subtitle">Заполните название, описание и ссылку на изображение</p>
+                <p class="feed-card-subtitle">Заполните название, описание и загрузите изображение</p>
             </div>
         </div>
 
@@ -80,7 +80,7 @@
         {% for pin in pins %}
             <article class="pin-card">
                 <div class="pin-image-wrap">
-                    <a href="{% url 'pin_detail' pin.id %}" target="_blank">
+                    <a href="{% url 'pin_detail' pin.title %}" target="_blank">
                         {% if pin.image %}
                             <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-image">
                         {% elif pin.image_url %}
@@ -88,17 +88,17 @@
                         {% endif %}
                     </a>
                     <div class="pin-overlay">
-                        <a href="{% url 'boards:save_pin_to_board' pin.id %}" class="btn btn-primary btn-sm">
+                        <a href="{% url 'boards:save_pin_to_board' pin.title %}" class="btn btn-primary btn-sm">
                             Сохранить
                         </a>
                     </div>
                 </div>
 
                 <div class="pin-card-footer">
-                    <a href="{% url 'pin_detail' pin.id %}" target="_blank" style="text-decoration: none; color: inherit;">
+                    <a href="{% url 'pin_detail' pin.title %}" target="_blank" style="text-decoration: none; color: inherit;">
                         <h3 class="pin-title">{{ pin.title }}</h3>
                     </a>
-                    <a href="{% url 'boards:save_pin_to_board' pin.id %}" class="pin-bookmark-btn" title="Сохранить на доску">
+                    <a href="{% url 'boards:save_pin_to_board' pin.title %}" class="pin-bookmark-btn" title="Сохранить на доску">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
                         </svg>
@@ -106,7 +106,9 @@
                 </div>
 
                 {% if pin.description %}
-                    <p class="pin-desc">{{ pin.description }}</p>
+                    <a href="{% url 'pin_detail' pin.title %}" target="_blank" class="pin-desc-link">
+                        <p class="pin-desc">{{ pin.description }}</p>
+                    </a>
                 {% endif %}
             </article>
         {% endfor %}
