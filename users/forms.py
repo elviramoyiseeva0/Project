@@ -42,8 +42,12 @@ class LoginForm(forms.Form):
         label="Password"
     )
 
-class PasswordResetForm(forms.Form):
+class PasswordResetRequestForm(forms.Form):
     login = forms.CharField(required=True, label="Name or Email")
+
+
+class PasswordResetConfirmForm(forms.Form):
+    code = forms.CharField(max_length=6, required=True, label="Code from Email")
     new_password = forms.CharField(
         widget=forms.PasswordInput,
         validators=[valide_password],

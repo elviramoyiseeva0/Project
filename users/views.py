@@ -1,9 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login as auth_login, logout
-from .forms import RegisterForm, LoginForm, PasswordResetForm, ProfileForm
+from .forms import RegisterForm, LoginForm, PasswordResetRequestForm, PasswordResetConfirmForm, ProfileForm
 from .models import Profile
 from NeiroSlopTerest.models import Pin
+import random
+from django.core.mail import send_mail
 
 def register(request):
     if request.method == "POST":
@@ -52,20 +54,55 @@ def logout_view(request):
 
 def password_reset(request):
     if request.method == "POST":
-        form = PasswordResetForm(request.POST)
+        form = PasswordResetRequestForm(request.POST)
         if form.is_valid():
             login_val = form.cleaned_data["login"]
-            new_password = form.cleaned_data["new_password"]
-
             user = User.objects.filter(email=login_val).first() or User.objects.filter(username=login_val).first()
+
             if user is not None:
-                user.set_password(new_password)
-                user.save()
-                return redirect("login")
+                code = str(random.randint(100000, 999999))
+                request.session["reset_code"] = code
+                request.session["reset_user_id"] = user.id
+
+                send_mail(
+                    "Password Reset Code",
+                    f"Your password reset code: {code}",
+                    None,
+                    [user.email],
+                )
+                return redirect("password_reset_confirm")
             else:
                 form.add_error("login", "Пользователь с таким именем или email не найден")
     else:
-        form = PasswordResetForm()
+        form = PasswordResetRequestForm()
+
+    return render(request, "users/password_reset.html", {"form": form})
+
+
+def password_reset_confirm(request):
+    user_id = request.session.get("reset_user_id")
+    saved_code = request.session.get("reset_code")
+
+    if not user_id or not saved_code:
+        return redirect("password_reset")
+
+    if request.method == "POST":
+        form = PasswordResetConfirmForm(request.POST)
+        if form.is_valid():
+            code = form.cleaned_data["code"]
+            new_password = form.cleaned_data["new_password"]
+
+            if code != saved_code:
+                form.add_error("code", "Неверный код подтверждения")
+            else:
+                user = User.objects.get(id=user_id)
+                user.set_password(new_password)
+                user.save()
+                del request.session["reset_code"]
+                del request.session["reset_user_id"]
+                return redirect("login")
+    else:
+        form = PasswordResetConfirmForm()
 
     return render(request, "users/password_reset.html", {"form": form})
 
