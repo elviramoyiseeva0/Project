@@ -11,7 +11,11 @@
         </div>
 
         <div class="pin-image-wrap" style="margin-bottom: 20px;">
-            <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+            {% if pin.image %}
+                <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-image">
+            {% elif pin.image_url %}
+                <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+            {% endif %}
         </div>
 
         {% if user_boards %}

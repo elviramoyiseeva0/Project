@@ -569,6 +569,12 @@ img {
   background: linear-gradient(180deg, rgba(11, 11, 15, 0.55) 0%, rgba(11, 11, 15, 0) 45%);
   opacity: 0;
   transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+.pin-overlay a,
+.pin-overlay button,
+.pin-overlay form {
+  pointer-events: auto;
 }
 
 .pin-image-wrap:hover .pin-overlay,

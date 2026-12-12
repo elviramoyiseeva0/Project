@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login as auth_login, logout
 from .forms import RegisterForm, LoginForm, PasswordResetForm, ProfileForm
 from .models import Profile
-
+from NeiroSlopTerest.models import Pin
 
 def register(request):
     if request.method == "POST":
@@ -105,3 +105,16 @@ def profile(request):
         "profile": user_profile
     })
 
+def user_profile(request, username):
+    target_user = User.objects.filter(username=username).first()
+    if not target_user:
+        return redirect("index")
+
+    user_profile = Profile.objects.filter(user=target_user).first()
+    user_pins = Pin.objects.filter(author=target_user)
+
+    return render(request, "users/user_profile.html", {
+        "target_user": target_user,
+        "profile": user_profile,
+        "pins": user_pins,
+    })

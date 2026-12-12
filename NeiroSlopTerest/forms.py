@@ -11,7 +11,7 @@ def validate_image_url(val):
 class PinForm(forms.ModelForm):
     class Meta:
         model = Pin
-        fields = ["title", "description", "image_url"]
+        fields = ["title", "description", "category", "image"]
 
 class PinFormForSearch(forms.Form):
     search = forms.CharField()

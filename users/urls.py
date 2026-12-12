@@ -7,5 +7,5 @@ urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("password-reset/", views.password_reset, name="password_reset"),
     path("profile/", views.profile, name="profile"),
-    
+    path("user/<str:username>/", views.user_profile, name="user_profile"),
 ]

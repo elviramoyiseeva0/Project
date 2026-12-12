@@ -77,7 +77,7 @@ def board_create(request):
                 board.session_key = _get_or_create_session_key(request)
             board.save()
             messages.success(request, f"Доска «{board.title}» создана.")
-            return redirect("boards:board_detail", pk=board.pk)
+            return redirect("boards:board_detail", title=board.title)
     else:
         form = BoardForm()
 
@@ -93,8 +93,10 @@ def board_create(request):
     )
 
 
-def board_detail(request, pk):
-    board = get_object_or_404(Board.objects.prefetch_related("pins"), pk=pk)
+def board_detail(request, title):
+    board = Board.objects.prefetch_related("pins").filter(title=title).first()
+    if not board:
+        return redirect("boards:board_list")
     can_manage = _can_manage_board(request, board)
     pins = board.pins.all()
     available_pins = Pin.objects.exclude(pk__in=pins.values_list("pk", flat=True))
@@ -110,8 +112,10 @@ def board_detail(request, pk):
     )
 
 
-def board_delete(request, pk):
-    board = get_object_or_404(Board, pk=pk)
+def board_delete(request, title):
+    board = Board.objects.filter(title=title).first()
+    if not board:
+        return redirect("boards:board_list")
     if not _can_manage_board(request, board):
         return HttpResponseForbidden("У вас нет прав на удаление этой доски.")
 
@@ -123,12 +127,11 @@ def board_delete(request, pk):
 
     return render(request, "boards/board_confirm_delete.html", {"board": board})
 
-
 def pin_explore(request):
     query = request.GET.get("q", "").strip()
     pins = Pin.objects.all()
     if query:
-        pins = pins.filter(title__icontains=query) | pins.filter(description__icontains=query)
+        pins = pins.filter(title__icontains=query) | pins.filter(description__icontains=query) | pins.filter(category__icontains=query)
     user_boards = _get_user_boards(request)
     return render(
         request,
@@ -141,8 +144,10 @@ def pin_explore(request):
     )
 
 
-def save_pin_to_board(request, pin_id):
-    pin = get_object_or_404(Pin, pk=pin_id)
+def save_pin_to_board(request, pin_title):
+    pin = Pin.objects.filter(title=pin_title).first()
+    if not pin:
+        return redirect("boards:pin_explore")
     user_boards = _get_user_boards(request)
 
     if request.method == "POST":
@@ -156,7 +161,7 @@ def save_pin_to_board(request, pin_id):
             next_url = request.POST.get("next")
             if next_url:
                 return redirect(next_url)
-            return redirect("boards:board_detail", pk=board.pk)
+            return redirect("boards:board_detail", title=board.title)
     else:
         form = SavePinToBoardForm(boards_queryset=user_boards)
 
@@ -172,12 +177,15 @@ def save_pin_to_board(request, pin_id):
 
 
 @require_POST
-def remove_pin_from_board(request, pk, pin_id):
-    board = get_object_or_404(Board, pk=pk)
+def remove_pin_from_board(request, title, pin_title):
+    board = Board.objects.filter(title=title).first()
+    if not board:
+        return redirect("boards:board_list")
     if not _can_manage_board(request, board):
         return HttpResponseForbidden("У вас нет прав на изменение этой доски.")
 
-    pin = get_object_or_404(Pin, pk=pin_id)
-    board.pins.remove(pin)
-    messages.info(request, f"Пин «{pin.title}» убран с доски «{board.title}».")
-    return redirect("boards:board_detail", pk=board.pk)
+    pin = Pin.objects.filter(title=pin_title).first()
+    if pin:
+        board.pins.remove(pin)
+        messages.info(request, f"Пин «{pin.title}» убран с доски «{board.title}».")
+    return redirect("boards:board_detail", title=board.title)

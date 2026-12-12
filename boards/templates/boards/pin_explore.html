@@ -9,10 +9,13 @@
     <a href="?q=Gaming" class="cat-pill {% if query == 'Gaming' %}active{% endif %}">Gaming</a>
     <a href="?q=Tech" class="cat-pill {% if query == 'Tech' %}active{% endif %}">Tech</a>
     <a href="?q=Anime" class="cat-pill {% if query == 'Anime' %}active{% endif %}">Anime</a>
-    <a href="?q=Fitness" class="cat-pill {% if query == 'Fitness' %}active{% endif %}">Fitness</a>
     <a href="?q=Cars" class="cat-pill {% if query == 'Cars' %}active{% endif %}">Cars</a>
     <a href="?q=Aesthetic" class="cat-pill {% if query == 'Aesthetic' %}active{% endif %}">Aesthetic</a>
     <a href="?q=Animals" class="cat-pill {% if query == 'Animals' %}active{% endif %}">Animals</a>
+    <a href="?q=Art" class="cat-pill {% if query == 'Art' %}active{% endif %}">Art</a>
+    <a href="?q=Music" class="cat-pill {% if query == 'Music' %}active{% endif %}">Music</a>
+    <a href="?q=Nature" class="cat-pill {% if query == 'Nature' %}active{% endif %}">Nature</a>
+    <a href="?q=Movies" class="cat-pill {% if query == 'Movies' %}active{% endif %}">Movies</a>
 </div>
 
 {% if query %}
@@ -30,7 +33,13 @@
         {% for pin in pins %}
             <article class="pin-card">
                 <div class="pin-image-wrap">
-                    <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+                    <a href="{% url 'pin_detail' pin.pk %}" target="_blank">
+                        {% if pin.image %}
+                            <img src="{{ pin.image.url }}" alt="{{ pin.title }}" class="pin-image">
+                        {% elif pin.image_url %}
+                            <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+                        {% endif %}
+                    </a>
                     <div class="pin-overlay">
                         <a href="{% url 'boards:save_pin_to_board' pin.pk %}" class="btn btn-primary btn-sm">
                             Сохранить
@@ -39,7 +48,9 @@
                 </div>
 
                 <div class="pin-card-footer">
-                    <h3 class="pin-title">{{ pin.title }}</h3>
+                    <a href="{% url 'pin_detail' pin.pk %}" target="_blank" style="text-decoration: none; color: inherit;">
+                        <h3 class="pin-title">{{ pin.title }}</h3>
+                    </a>
                     <a href="{% url 'boards:save_pin_to_board' pin.pk %}" class="pin-bookmark-btn" title="Сохранить на доску">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>

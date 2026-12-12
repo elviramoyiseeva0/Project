@@ -24,30 +24,46 @@
     <div class="boards-grid">
         {% for board in boards %}
             <article class="board-card">
-                <a href="{% url 'boards:board_detail' board.pk %}" class="board-collage">
+                <a href="{% url 'boards:board_detail' board.title %}" class="board-collage">
                     {% with board_pins=board.pins.all %}
                         <div class="board-collage-main">
                             {% if board_pins.0 %}
-                                <img src="{{ board_pins.0.image_url }}" alt="{{ board_pins.0.title }}">
+                                {% if board_pins.0.image %}
+                                    <img src="{{ board_pins.0.image.url }}" alt="{{ board_pins.0.title }}">
+                                {% elif board_pins.0.image_url %}
+                                    <img src="{{ board_pins.0.image_url }}" alt="{{ board_pins.0.title }}">
+                                {% endif %}
                             {% else %}
                                 <div class="board-collage-empty">Нет пинов</div>
                             {% endif %}
                         </div>
                         <div class="board-collage-sub">
                             {% if board_pins.1 %}
-                                <img src="{{ board_pins.1.image_url }}" alt="{{ board_pins.1.title }}">
+                                {% if board_pins.1.image %}
+                                    <img src="{{ board_pins.1.image.url }}" alt="{{ board_pins.1.title }}">
+                                {% elif board_pins.1.image_url %}
+                                    <img src="{{ board_pins.1.image_url }}" alt="{{ board_pins.1.title }}">
+                                {% endif %}
+                            {% else %}
+                                <div class="board-collage-empty">Нет пинов</div>
                             {% endif %}
                         </div>
                         <div class="board-collage-sub">
                             {% if board_pins.2 %}
-                                <img src="{{ board_pins.2.image_url }}" alt="{{ board_pins.2.title }}">
+                                {% if board_pins.2.image %}
+                                    <img src="{{ board_pins.2.image.url }}" alt="{{ board_pins.2.title }}">
+                                {% elif board_pins.2.image_url %}
+                                    <img src="{{ board_pins.2.image_url }}" alt="{{ board_pins.2.title }}">
+                                {% endif %}
+                            {% else %}
+                                <div class="board-collage-empty">Нет пинов</div>
                             {% endif %}
                         </div>
                     {% endwith %}
                 </a>
 
                 <div class="board-card-body">
-                    <a href="{% url 'boards:board_detail' board.pk %}">
+                    <a href="{% url 'boards:board_detail' board.title %}">
                         <h2 class="board-card-title">{{ board.title }}</h2>
                     </a>
                     {% if board.description %}
@@ -56,8 +72,8 @@
                     <div class="board-card-footer">
                         <span class="board-pin-count">{{ board.pins.count }} пинов</span>
                         <div style="display: flex; gap: 6px;">
-                            <a href="{% url 'boards:board_detail' board.pk %}" class="btn btn-secondary btn-sm">Открыть</a>
-                            <a href="{% url 'boards:board_delete' board.pk %}" class="btn btn-danger btn-sm">Удалить</a>
+                            <a href="{% url 'boards:board_detail' board.title %}" class="btn btn-secondary btn-sm">Открыть</a>
+                            <a href="{% url 'boards:board_delete' board.title %}" class="btn btn-danger btn-sm">Удалить</a>
                         </div>
                     </div>
                 </div>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ target_user.username }}</title>
+</head>
+<body>
+    <h2>Профиль: {{ target_user.username }}</h2>
+
+    {% if profile and profile.avatar %}
+        <img src="{{ profile.avatar.url }}" width="150" alt="Avatar">
+    {% endif %}
+
+    <h3>Пины пользователя</h3>
+    {% for pin in pins %}
+        <div>
+            <h4>{{ pin.title }}</h4>
+            <p>{{ pin.description }}</p>
+            {% if pin.image %}
+                <img src="{{ pin.image.url }}" width="250">
+            {% elif pin.image_url %}
+                <img src="{{ pin.image_url }}" width="250">
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>У пользователя пока нет пинов.</p>
+    {% endfor %}
+
+    <p><a href="{% url 'index' %}">На главную</a></p>
+</body>
+</html>
