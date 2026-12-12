@@ -25,8 +25,14 @@ SECRET_KEY = 'django-insecure-geo))a!fdtap7z-rx!sgl7qh(*gep(qw!6#_b0xj7e#!89!@%3
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.devtunnels.ms",
+    "https://*.lhr.life",
+    "https://*.pinggy.link",
+    "https://*.pinggy.net",
+]
 
 # Application definition
 
